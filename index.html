@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Web Scraper - Ambil Source HTML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        input[type="url"] {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            font-size: 1em;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0,217,255,0.3);
+        }
+
+        input[type="url"]::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        select {
+            padding: 15px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            font-size: 1em;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        .options {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #ccc;
+        }
+
+        .options input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #00d9ff;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,217,255,0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255,255,255,0.2);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+
+        .error {
+            background: rgba(255,0,0,0.2);
+            border: 1px solid #ff4444;
+            color: #ff8888;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success {
+            background: rgba(0,255,0,0.2);
+            border: 1px solid #00ff00;
+            color: #88ff88;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .result-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .result-header h2 {
+            font-size: 1.5em;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-size: 0.95em;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+        }
+
+        .code-container {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .code-container pre {
+            margin: 0;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .code-container code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .result-info {
+            display: flex;
+            gap: 25px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            color: #aaa;
+            flex-wrap: wrap;
+        }
+
+        .info-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .info-section h3 {
+            margin-bottom: 15px;
+            color: #00d9ff;
+        }
+
+        .info-section ol {
+            margin-left: 25px;
+            color: #ccc;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+        }
+
+        .warnings {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,165,0,0.2);
+            border-radius: 12px;
+            border: 1px solid #ffa500;
+        }
+
+        .warnings h4 {
+            color: #ffa500;
+            margin-bottom: 10px;
+        }
+
+        .warnings ul {
+            margin-left: 20px;
+            color: #ddd;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: rgba(0,255,0,0.9);
+            color: #000;
+            border-radius: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        .toast.error {
+            background: rgba(255,0,0,0.9);
+            color: #fff;
+        }
+
+        .help-box {
+            background: rgba(0,217,255,0.1);
+            border: 1px solid #00d9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .help-box h4 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+        }
+
+        .help-box p {
+            color: #ccc;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            input[type="url"] {
+                min-width: 100%;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-group, .result-actions {
+                width: 100%;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Web Scraper Tool</h1>
+            <p>Ambil & Lihat Source HTML Website Siapa Saja</p>
+        </header>
+
+        <div class="input-section">
+            <div class="help-box">
+                <h4>💡 Cara Menggunakan</h4>
+                <p>Masukkan URL lengkap website yang ingin Anda ambil source-nya. Contoh: <code>https://example.com</code> atau <code>https://google.com</code></p>
+            </div>
+
+            <div class="input-group">
+                <label>🌐 Masukkan URL Website:</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="url" 
+                        id="urlInput" 
+                        placeholder="https://contoh-website.com"
+                        autocomplete="off"
+                    >
+                    <select id="methodSelect">
+                        <option value="allorigins">AllOrigins (Recommended)</option>
+                        <option value="corsproxy">CorsProxy.io</option>
+                        <option value="codetabs">CodeTabs Proxy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="options">
+                <label>
+                    <input type="checkbox" id="formatHtml" checked>
+                    Format/Prettify HTML
+                </label>
+                <label>
+                    <input type="checkbox" id="includeDoctype" checked>
+                    Sertakan DOCTYPE
+                </label>
+            </div>
+
+            <div class="btn-group">
+                <button id="scrapeBtn" class="btn-primary">📥 Ambil Source HTML</button>
+                <button id="clearBtn" class="btn-secondary">🗑️ Bersihkan</button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Sedang mengambil source HTML... Mohon tunggu...</p>
+        </div>
+
+        <div id="error" class="error"></div>
+        <div id="success" class="success"></div>
+
+        <div id="resultSection" class="result-section">
+            <div class="result-header">
+                <h2 id="resultTitle">📄 Hasil Source HTML</h2>
+                <div class="result-actions">
+                    <button id="copyBtn" class="btn-action">📋 Copy</button>
+                    <button id="downloadBtn" class="btn-action">💾 Download</button>
+                    <button id="newTabBtn" class="btn-action">🔗 Tab Baru</button>
+                </div>
+            </div>
+            <div class="code-container">
+                <pre><code id="htmlOutput"></code></pre>
+            </div>
+            <div id="resultInfo" class="result-info"></div>
+        </div>
+
+        <div class="info-section">
+            <h3>📚 Panduan Penggunaan</h3>
+            <ol>
+                <li>Masukkan URL website yang ingin diambil source-nya</li>
+                <li>Pilih metode proxy (AllOrigins disarankan)</li>
+                <li>Klik tombol "Ambil Source HTML"</li>
+                <li>Lihat hasil source HTML di bagian bawah</li>
+                <li>Gunakan tombol Copy, Download, atau Tab Baru untuk aksi lanjutan</li>
+            </ol>
+
+            <div class="warnings">
+                <h4>⚠️ Catatan Penting:</h4>
+                <ul>
+                    <li>Beberapa website memiliki proteksi anti-scraping</li>
+                    <li>Website modern (React, Vue SPA) mungkin tidak ditampilkan sepenuhnya</li>
+                    <li>Gunakan dengan bijak dan patati TOS website target</li>
+                    <li>Perlu koneksi internet untuk mengambil source dari website lain</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ===== Elements =====
+        const urlInput = document.getElementById('urlInput');
+        const methodSelect = document.getElementById('methodSelect');
+        const formatHtmlCheckbox = document.getElementById('formatHtml');
+        const includeDoctypeCheckbox = document.getElementById('includeDoctype');
+        const scrapeBtn = document.getElementById('scrapeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const successDiv = document.getElementById('success');
+        const resultSection = document.getElementById('resultSection');
+        const resultTitle = document.getElementById('resultTitle');
+        const htmlOutput = document.getElementById('htmlOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const newTabBtn = document.getElementById('newTabBtn');
+        const resultInfo = document.getElementById('resultInfo');
+        const toast = document.getElementById('toast');
+
+        // ===== State =====
+        let currentHtml = '';
+        let currentUrl = '';
+
+        // ===== Proxies =====
+        const PROXIES = {
+            allorigins: 'https://api.allorigins.win/raw?url=',
+            corsproxy: 'https://corsproxy.io/?',
+            codetabs: 'https://api.codetabs.com/v1/proxy?quest='
+        };
+
+        // ===== Event Listeners =====
+        scrapeBtn.addEventListener('click', scrapeWebsite);
+        clearBtn.addEventListener('click', clearAll);
+        copyBtn.addEventListener('click', copyToClipboard);
+        downloadBtn.addEventListener('click', downloadHtml);
+        newTabBtn.addEventListener('click', openInNewTab);
+
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                scrapeWebsite();
+            }
+        });
+
+        // ===== Main Function =====
+        async function scrapeWebsite() {
+            const url = urlInput.value.trim();
+
+            // Reset
+            hideAll();
+            resultSection.style.display = 'none';
+
+            // Validation
+            if (!url) {
+                showError('⚠️ Mohon masukkan URL website!');
+                urlInput.focus();
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showError('⚠️ URL tidak valid! Pastikan dimulai dengan http:// atau https://');
+                urlInput.focus();
+                return;
+            }
+
+            // Show loading
+            loading.classList.add('show');
+            scrapeBtn.disabled = true;
+            scrapeBtn.textContent = '⏳ Sedang Mengambil...';
+
+            try {
+                console.log('Starting scrape for:', url);
+                const html = await fetchWithProxy(url, methodSelect.value);
+                
+                console.log('HTML received, length:', html.length);
+                
+                currentHtml = html;
+                currentUrl = url;
+
+                // Process HTML
+                let displayHtml = html;
+                if (formatHtmlCheckbox.checked) {
+                    displayHtml = formatHTML(html);
+                }
+
+                // Add DOCTYPE if requested and missing
+                if (includeDoctypeCheckbox.checked && !html.toLowerCase().includes('<!doctype')) {
+                    displayHtml = '<!DOCTYPE html>\n' + displayHtml;
+                }
+
+                // Display results
+                displayResults(displayHtml, html.length, url);
+
+                showSuccess(`✅ Berhasil mengambil source dari ${getDomain(url)}`);
+
+            } catch (err) {
+                console.error('Scrape error:', err);
+                showError('❌ ' + err.message);
+            } finally {
+                loading.classList.remove('show');
+                scrapeBtn.disabled = false;
+                scrapeBtn.textContent = '📥 Ambil Source HTML';
+            }
+        }
+
+        // ===== Fetch with Proxy =====
+        async function fetchWithProxy(url, method) {
+            const proxy = PROXIES[method] || PROXIES.allorigins;
+            const proxyUrl = proxy + encodeURIComponent(url);
+
+            console.log('Using proxy:', proxy);
+
+            const response = await fetch(proxyUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Accept-Language': 'en-US,en;q=0.5'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Gagal mengambil data (HTTP ${response.status}). Coba proxy lain.`);
+            }
+
+            return await response.text();
+        }
+
+        // ===== Format HTML =====
+        function formatHTML(html) {
+            try {
+                // Simple HTML formatting
+                let formatted = '';
+                const indent = '  ';
+                let level = 0;
+
+                html = html.replace(/>\s+</g, '><');
+
+                const tokens = html.split(/(<[^>]+>)/g).filter(t => t.trim());
+
+                for (let token of tokens) {
+                    if (token.startsWith('</')) {
+                        level--;
+                        formatted += indent.repeat(Math.max(0, level)) + token + '\n';
+                    } else if (token.startsWith('<') && !token.startsWith('<!') && !token.endsWith('/>') && !['<br>', '<hr>', '<img>', '<input>', '<meta>', '<link>'].some(t => token.toLowerCase().startsWith(t))) {
+                        formatted += indent.repeat(level) + token + '\n';
+                        if (!token.includes('</') && !['<input', '<img', '<br', '<hr', '<meta', '<link'].some(t => token.toLowerCase().startsWith(t))) {
+                            level++;
+                        }
+                    } else if (token.startsWith('<')) {
+                        formatted += indent.repeat(level) + token + '\n';
+                    } else {
+                        if (token.trim()) {
+                            formatted += indent.repeat(level) + token.trim() + '\n';
+                        }
+                    }
+                }
+
+                return formatted.trim();
+            } catch (e) {
+                return html;
+            }
+        }
+
+        // ===== Display Results =====
+        function displayResults(html, size, url) {
+            htmlOutput.textContent = html;
+            resultTitle.textContent = `📄 Source HTML - ${getDomain(url)}`;
+            
+            resultInfo.innerHTML = `
+                <span>📦 Ukuran: ${formatBytes(size)}</span>
+                <span>🔗 ${url}</span>
+            `;
+
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ===== Copy to Clipboard =====
+        async function copyToClipboard() {
+            try {
+                await navigator.clipboard.writeText(currentHtml);
+                showToast('✅ Source HTML berhasil disalin!');
+            } catch (err) {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = currentHtml;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('✅ Source HTML berhasil disalin!');
+            }
+        }
+
+        // ===== Download HTML =====
+        function downloadHtml() {
+            const blob = new Blob([currentHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `source-${getDomain(currentUrl).replace(/\./g, '-')}-${Date.now()}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('✅ File HTML berhasil diunduh!');
+        }
+
+        // ===== Open in New Tab =====
+        function openInNewTab() {
+            const blob = new Blob([currentHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        }
+
+        // ===== Clear All =====
+        function clearAll() {
+            urlInput.value = '';
+            currentHtml = '';
+            currentUrl = '';
+            resultSection.style.display = 'none';
+            hideAll();
+            urlInput.focus();
+        }
+
+        // ===== Helper Functions =====
+        function isValidUrl(string) {
+            try {
+                const url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function getDomain(url) {
+            try {
+                return new URL(url).hostname;
+            } catch (e) {
+                return url;
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showError(msg) {
+            errorDiv.textContent = msg;
+            errorDiv.classList.add('show');
+        }
+
+        function showSuccess(msg) {
+            successDiv.textContent = msg;
+            successDiv.classList.add('show');
+            setTimeout(() => successDiv.classList.remove('show'), 5000);
+        }
+
+        function hideAll() {
+            errorDiv.classList.remove('show');
+            successDiv.classList.remove('show');
+        }
+
+        function showToast(msg, isError = false) {
+            toast.textContent = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ===== Console Debug =====
+        console.log('✅ Web Scraper loaded successfully');
+        console.log('Available proxies:', Object.keys(PROXIES));
+    </script>
+</body>
+</html>
+
